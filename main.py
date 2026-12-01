@@ -57,6 +57,14 @@ def main() -> int:
     target = output_path()
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(ENTRY_LINE, encoding="utf-8", newline="\n")
+
+    # Round-trip guard: the file on disk must decode as UTF-8 and be
+    # byte-identical to the validated line, with no newline added.
+    written = target.read_bytes()
+    if written != ENTRY_LINE.encode("utf-8"):
+        print("entry.txt on disk does not match the validated line",
+              file=sys.stderr)
+        return 1
     return 0
 
 
